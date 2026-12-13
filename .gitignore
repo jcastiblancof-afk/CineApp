@@ -1,0 +1,14 @@
+# Archivos compilados
+*.class
+
+# Datos generados en runtime
+entregafinal/datos/*.csv
+
+# IDE
+.vscode/
+*.iml
+.idea/
+
+# Sistema
+Thumbs.db
+.DS_Store
