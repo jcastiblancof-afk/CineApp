@@ -5,9 +5,9 @@
 
 ---
 
-> **Enlace al video:** _[pegar aquí el enlace de YouTube/Drive]_
+> **Enlace al video:** _[pendiente — pegar el enlace del video aquí]_
 >
-> **Enlace al repositorio:** _[pegar aquí el enlace de GitHub]_
+> **Enlace al repositorio:** https://github.com/jcastiblancof-afk/CineApp
 
 ---
 
