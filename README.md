@@ -6,7 +6,7 @@
 
 | Nombre | Contribución | Nota |
 |--------|-------------|------|
-| Juan Camilo [Apellido] | Desarrollo completo, diseño, documentación | 5.0 |
+| Juan Camilo Castiblanco Forero | Desarrollo completo, diseño, documentación | 5.0 |
 
 ## Descripción del proyecto
 

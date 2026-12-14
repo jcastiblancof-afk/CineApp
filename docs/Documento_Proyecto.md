@@ -19,7 +19,7 @@
 
 | Nombre | Rol |
 |--------|-----|
-| Juan Camilo [Apellido] | Desarrollo, diseño y documentación |
+| Juan Camilo Castiblanco Forero | Desarrollo, diseño y documentación |
 
 ---
 
@@ -252,7 +252,7 @@ java -cp "src;lib/flatlaf-3.4.1.jar" app.Main
 
 | Integrante | Contribución | Nota acordada (0-5) |
 |------------|-------------|---------------------|
-| Juan Camilo [Apellido] | Modelado de clases, lógica de negocio, interfaz gráfica, persistencia, documentación y diagrama UML. | 5.0 |
+| Juan Camilo Castiblanco Forero | Modelado de clases, lógica de negocio, interfaz gráfica, persistencia, documentación y diagrama UML. | 5.0 |
 
 ---
 
