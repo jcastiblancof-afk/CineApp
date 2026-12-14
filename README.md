@@ -19,35 +19,57 @@
 ## Requisitos
 
 - Java JDK 17 o superior
-- (Entrega Final) ninguna dependencia externa — solo JDK estándar
+- La Entrega Final usa la librería FlatLaf, incluida en `entregafinal/lib/`
 
 ## Instrucciones para correr el programa
 
-### Entrega 1 — Mostrador
+### Forma fácil (Windows) — doble clic
 
-```bash
+En la carpeta raíz del proyecto hay tres archivos ejecutables:
+
+- `EJECUTAR_Entrega1.bat` → compila y corre la Entrega 1
+- `EJECUTAR_Entrega2.bat` → compila y corre la Entrega 2
+- `EJECUTAR_EntregaFinal.bat` → compila y abre la aplicación con interfaz gráfica
+
+Haz **doble clic** en el que quieras ejecutar. Compila y arranca solo.
+
+### Forma manual (PowerShell en Windows)
+
+> En PowerShell los comodines `*.java` no se expanden solos, por eso se listan
+> los archivos con `Get-ChildItem`.
+
+**Entrega 1 — Mostrador:**
+```powershell
 cd entrega1/src
-javac -encoding UTF-8 *.java
+javac -encoding UTF-8 (Get-ChildItem *.java).Name
 java Main
 ```
 
-### Entrega 2 — Catálogo
-
-```bash
+**Entrega 2 — Catálogo:**
+```powershell
 cd entrega2/src
-javac -encoding UTF-8 app/Main.java modelo/*.java servicio/Taquilla.java
+javac -encoding UTF-8 app/Main.java (Get-ChildItem modelo/*.java).FullName servicio/Taquilla.java
 java app.Main
 ```
 
-### Entrega Final — AppLab (GUI)
-
-```bash
-cd entregafinal/src
-javac -encoding UTF-8 app/Main.java modelo/*.java servicio/*.java excepciones/*.java persistencia/*.java interfaz/*.java
-java app.Main
+**Entrega Final — AppLab (GUI):**
+```powershell
+cd entregafinal
+$fuentes = (Get-ChildItem -Recurse -Filter *.java -Path src).FullName
+javac -encoding UTF-8 -cp "lib/flatlaf-3.4.1.jar" -d src $fuentes
+java -cp "src;lib/flatlaf-3.4.1.jar" app.Main
 ```
 
-O desde VS Code: abrir la carpeta y presionar **Run** en `Main.java`.
+### Forma manual (CMD / símbolo del sistema de Windows)
+
+**Entrega Final:**
+```cmd
+cd entregafinal
+dir /s /b src\*.java > _s.txt
+javac -encoding UTF-8 -cp lib\flatlaf-3.4.1.jar -d src @_s.txt
+del _s.txt
+java -cp "src;lib\flatlaf-3.4.1.jar" app.Main
+```
 
 ## Estructura del proyecto
 

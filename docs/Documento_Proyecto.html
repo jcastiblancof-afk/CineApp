@@ -218,17 +218,23 @@ Universidad Nacional de Colombia</p>
     └── interfaz/           → ventana y paneles Swing (FlatLaf)</code></pre>
 
 <h2>10. Instrucciones para ejecutar</h2>
+<p><b>Forma fácil (Windows):</b> doble clic en <code>EJECUTAR_EntregaFinal.bat</code>
+(o <code>EJECUTAR_Entrega1.bat</code> / <code>EJECUTAR_Entrega2.bat</code>) en la carpeta raíz.
+Compila y ejecuta automáticamente.</p>
+<p><b>Forma manual en PowerShell</b> (los comodines <code>*.java</code> se listan con
+<code>Get-ChildItem</code> porque PowerShell no los expande):</p>
 <h3>Entrega 1</h3>
 <pre><code>cd entrega1/src
-javac -encoding UTF-8 *.java
+javac -encoding UTF-8 (Get-ChildItem *.java).Name
 java Main</code></pre>
 <h3>Entrega 2</h3>
 <pre><code>cd entrega2/src
-javac -encoding UTF-8 app/Main.java modelo/*.java servicio/Taquilla.java
+javac -encoding UTF-8 app/Main.java (Get-ChildItem modelo/*.java).FullName servicio/Taquilla.java
 java app.Main</code></pre>
 <h3>Entrega Final (con interfaz gráfica)</h3>
 <pre><code>cd entregafinal
-javac -encoding UTF-8 -cp "lib/flatlaf-3.4.1.jar" -d src src/modelo/*.java src/excepciones/*.java src/servicio/*.java src/persistencia/*.java src/interfaz/*.java src/app/Main.java
+$fuentes = (Get-ChildItem -Recurse -Filter *.java -Path src).FullName
+javac -encoding UTF-8 -cp "lib/flatlaf-3.4.1.jar" -d src $fuentes
 java -cp "src;lib/flatlaf-3.4.1.jar" app.Main</code></pre>
 
 <h2>11. Página de contribuciones</h2>
