@@ -121,17 +121,17 @@ public class Taquilla {
                                 Funcion funcion, Cliente cliente) {
         // Validar asiento
         if (fila < 0 || fila >= 6 || col < 0 || col >= 10) {
-            System.out.println("  ✗ Posicion invalida.");
+            System.out.println("  [X] Posicion invalida.");
             return null;
         }
         Asiento asiento = sala[fila][col];
         if (!asiento.estaLibre()) {
-            System.out.println("  ✗ El asiento " + asiento.codigo() + " no esta disponible.");
+            System.out.println("  [X] El asiento " + asiento.codigo() + " no esta disponible.");
             return null;
         }
         // Validar clasificacion R
         if (funcion.getPelicula().getClasificacion().equals("R") && cliente.isEstudiante()) {
-            System.out.println("  ✗ Pelicula R no disponible con descuento estudiantil.");
+            System.out.println("  [X] Pelicula R no disponible con descuento estudiantil.");
             return null;
         }
 
@@ -165,7 +165,7 @@ public class Taquilla {
             return;
         }
         System.out.printf("  %-60s %s%n", "Boleta", "Precio");
-        System.out.println("  " + "─".repeat(70));
+        System.out.println("  " + "-".repeat(70));
         for (int i = 0; i < numBoletas; i++) {
             // calcularPrecio() se resuelve en tiempo de ejecucion segun la subclase
             System.out.printf("  %-60s $%,.0f%n",
@@ -176,9 +176,9 @@ public class Taquilla {
 
     // ── Vista en cuadricula ───────────────────────────────────────────────────
     public void dibujarSala() {
-        System.out.println("\n  ══════════ SALA PRINCIPAL ══════════");
+        System.out.println("\n  ========== SALA PRINCIPAL ==========");
         System.out.println("          PANTALLA                    ");
-        System.out.println("  ════════════════════════════════════");
+        System.out.println("  ====================================");
         System.out.print("     ");
         for (int c = 0; c < 10; c++) System.out.printf(" %-3d", c + 1);
         System.out.println();
@@ -208,23 +208,23 @@ public class Taquilla {
 
     // ── Cierre del dia ────────────────────────────────────────────────────────
     public void mostrarCierreDia() {
-        System.out.println("\n╔══════════════════════════════════════╗");
-        System.out.println("║         CIERRE DEL DIA - CINEX       ║");
-        System.out.println("╠══════════════════════════════════════╣");
-        System.out.printf( "║  Boletas vendidas : %-16d  ║%n", numBoletas);
-        System.out.printf( "║  Total recaudado  : $%-15,.0f  ║%n", totalRecaudado);
         double prom = numBoletas > 0 ? totalRecaudado / numBoletas : 0;
-        System.out.printf( "║  Ticket promedio  : $%-15,.0f  ║%n", prom);
         // Desglose por tipo (polimorfismo: sin instanceof)
         int g = 0, p = 0, v = 0;
         for (int i = 0; i < numBoletas; i++) {
             String t = boletas[i].getTipo();
             if (t.startsWith("VIP"))    v++;
-            else if (t.startsWith("PREF") || t.startsWith("PREFER")) p++;
+            else if (t.startsWith("PREF")) p++;
             else g++;
         }
-        System.out.printf( "║  General: %d | Preferencial: %d | VIP: %d  ║%n", g, p, v);
-        System.out.println("╚══════════════════════════════════════╝");
+        System.out.println("\n========================================");
+        System.out.println("         CIERRE DEL DIA - CINEX");
+        System.out.println("========================================");
+        System.out.printf( "  Boletas vendidas : %d%n", numBoletas);
+        System.out.printf( "  Total recaudado  : $%,.0f%n", totalRecaudado);
+        System.out.printf( "  Ticket promedio  : $%,.0f%n", prom);
+        System.out.printf( "  General: %d | Preferencial: %d | VIP: %d%n", g, p, v);
+        System.out.println("========================================");
     }
 
     public int    getNumBoletas()      { return numBoletas;      }

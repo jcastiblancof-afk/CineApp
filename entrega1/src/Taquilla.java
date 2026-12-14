@@ -49,12 +49,12 @@ public class Taquilla {
                                Funcion funcion, Cliente cliente) {
         // Verificar clasificacion R
         if (funcion.getPelicula().getClasificacion().equals("R") && cliente.isEstudiante()) {
-            System.out.println("  ✗ Pelicula clasificacion R: no disponible con descuento estudiantil.");
+            System.out.println("  [X] Pelicula clasificacion R: no disponible con descuento estudiantil.");
             return null;
         }
         // Verificar disponibilidad
         if (!funcion.hayLugares()) {
-            System.out.println("  ✗ La funcion no tiene lugares disponibles.");
+            System.out.println("  [X] La funcion no tiene lugares disponibles.");
             return null;
         }
         double precio = calcularPrecio(tipo, cliente.isEstudiante());
@@ -69,14 +69,14 @@ public class Taquilla {
 
     // ── Cierre del dia ────────────────────────────────────────────────────────
     public void mostrarCierreDia() {
-        System.out.println("\n╔══════════════════════════════════════╗");
-        System.out.println("║         CIERRE DEL DIA - CINEX       ║");
-        System.out.println("╠══════════════════════════════════════╣");
-        System.out.printf("║  Boletas vendidas : %-16d  ║%n", boletasVendidas);
-        System.out.printf("║  Total recaudado  : $%-15,.0f  ║%n", totalRecaudado);
         double promedio = boletasVendidas > 0 ? totalRecaudado / boletasVendidas : 0;
-        System.out.printf("║  Ticket promedio  : $%-15,.0f  ║%n", promedio);
-        System.out.println("╚══════════════════════════════════════╝");
+        System.out.println("\n========================================");
+        System.out.println("         CIERRE DEL DIA - CINEX");
+        System.out.println("========================================");
+        System.out.printf("  Boletas vendidas : %d%n", boletasVendidas);
+        System.out.printf("  Total recaudado  : $%,.0f%n", totalRecaudado);
+        System.out.printf("  Ticket promedio  : $%,.0f%n", promedio);
+        System.out.println("========================================");
     }
 
     // ── Getters ───────────────────────────────────────────────────────────────

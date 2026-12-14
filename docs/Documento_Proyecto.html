@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>CINEX — Documento del Proyecto</title>
+<style>
+  :root { --verde:#1f9d66; --verde2:#2ecc87; --gris:#444; --borde:#ddd; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a; line-height: 1.55; max-width: 860px;
+    margin: 0 auto; padding: 40px 48px; font-size: 14px;
+  }
+  h1 { font-size: 30px; color: #0a0a0a; margin-bottom: 4px; border-bottom: 3px solid var(--verde); padding-bottom: 10px; }
+  h2 { font-size: 21px; color: var(--verde); margin-top: 34px; border-bottom: 1px solid var(--borde); padding-bottom: 5px; }
+  h3 { font-size: 16px; color: #0a0a0a; margin-top: 22px; }
+  h4 { font-size: 14px; color: var(--gris); margin-top: 16px; margin-bottom: 4px; }
+  .sub { color: var(--gris); font-size: 15px; margin: 0; }
+  .enlaces { background: #f2faf5; border: 1px solid var(--verde2); border-radius: 8px; padding: 14px 18px; margin: 22px 0; }
+  .enlaces b { color: var(--verde); }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 13px; }
+  th, td { border: 1px solid var(--borde); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #0a0a0a; color: #fff; }
+  tr:nth-child(even) td { background: #f7f7f7; }
+  code { background: #f0f0f0; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; }
+  pre { background: #0a0a0a; color: #e0e0e0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 12px; line-height: 1.4; }
+  pre code { background: none; color: inherit; padding: 0; }
+  blockquote { border-left: 4px solid var(--verde2); margin: 10px 0; padding: 6px 14px; background: #f7fdf9; color: #333; font-style: italic; }
+  .uml { text-align: center; margin: 18px 0; }
+  .uml img { max-width: 100%; border: 1px solid var(--borde); border-radius: 8px; }
+  .check { color: var(--verde); font-weight: bold; }
+  hr { border: none; border-top: 1px solid var(--borde); margin: 26px 0; }
+  @media print {
+    body { padding: 0 10px; font-size: 12px; }
+    h2 { page-break-after: avoid; }
+    table, pre, .uml { page-break-inside: avoid; }
+    h1,h2,h3 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>CINEX — Sistema de Taquilla de Cine</h1>
+<p class="sub"><b>Programación Orientada a Objetos 2026-2</b><br>
+Universidad Nacional de Colombia</p>
+
+<div class="enlaces">
+  <b>Enlace al video:</b> _[pegar aquí el enlace de YouTube/Drive]_ <br>
+  <b>Enlace al repositorio:</b> _[pegar aquí el enlace de GitHub]_
+</div>
+
+<h2>1. Título y autores</h2>
+<p><b>Título del proyecto:</b> CINEX — Sistema de Taquilla de Cine</p>
+<table>
+  <tr><th>Nombre</th><th>Rol</th></tr>
+  <tr><td>Juan Camilo [Apellido]</td><td>Desarrollo, diseño y documentación</td></tr>
+</table>
+
+<h2>2. Objetivos</h2>
+<p><b>Objetivo general:</b> Desarrollar una aplicación en Java que digitalice la venta de boletas y la gestión de asientos de un cine pequeño, reemplazando el control manual en papel.</p>
+<p><b>Objetivos específicos:</b></p>
+<ul>
+  <li>Modelar el negocio del cine con clases propias (películas, funciones, salas, boletas, clientes).</li>
+  <li>Atender la operación diaria principal: vender boletas de principio a fin.</li>
+  <li>Aplicar reglas reales del negocio (descuentos, validaciones por clasificación).</li>
+  <li>Representar la sala como una cuadrícula de asientos que el usuario puede consultar y modificar.</li>
+  <li>Ofrecer, en la entrega final, una interfaz gráfica que conserve la información entre sesiones.</li>
+</ul>
+
+<h2>3. El cliente y su problema</h2>
+<p><b>Cliente:</b> CINEX es un cine independiente de barrio, con una sola sala, que proyecta varias funciones al día.</p>
+<p><b>¿Qué hace hoy?</b> Vende las boletas en un talonario físico y marca los asientos ocupados en una hoja impresa del plano de la sala. Al final del día cuenta el dinero a mano.</p>
+<p><b>Problema concreto:</b></p>
+<ul>
+  <li>No sabe en tiempo real cuántos asientos quedan disponibles para una función.</li>
+  <li>No tiene registro de cuánto vendió en el día ni de qué tipo de boleta se vende más.</li>
+  <li>No lleva control de clientes frecuentes ni aplica descuentos de forma consistente.</li>
+  <li>El plano de asientos en papel se presta a errores (vender dos veces el mismo asiento).</li>
+</ul>
+<p><b>¿Cómo lo resuelve CINEX (la app)?</b> Centraliza la venta, calcula precios y descuentos automáticamente, muestra la sala como una cuadrícula en vivo, y entrega un resumen del día con un clic.</p>
+
+<h2>4. Requisitos</h2>
+<h3>4.1 Requisitos funcionales</h3>
+<table>
+  <tr><th>ID</th><th>Requisito</th></tr>
+  <tr><td>RF-01</td><td>El sistema debe mostrar la cartelera con las películas y funciones del día.</td></tr>
+  <tr><td>RF-02</td><td>El sistema debe permitir vender una boleta eligiendo función, tipo y asiento.</td></tr>
+  <tr><td>RF-03</td><td>El sistema debe calcular el precio según el tipo de boleta (General, Preferencial, VIP).</td></tr>
+  <tr><td>RF-04</td><td>El sistema debe aplicar un 15% de descuento a clientes estudiantes.</td></tr>
+  <tr><td>RF-05</td><td>El sistema debe impedir vender un asiento que ya está ocupado.</td></tr>
+  <tr><td>RF-06</td><td>El sistema debe mostrar la sala como una cuadrícula con el estado de cada asiento.</td></tr>
+  <tr><td>RF-07</td><td>El sistema debe permitir buscar películas por parte del título.</td></tr>
+  <tr><td>RF-08</td><td>El sistema debe acumular puntos de cliente frecuente y permitir canjearlos.</td></tr>
+  <tr><td>RF-09</td><td>El sistema debe generar un resumen del día (boletas, recaudo, ticket promedio).</td></tr>
+  <tr><td>RF-10</td><td>(Entrega Final) El sistema debe guardar la información y cargarla al reiniciar.</td></tr>
+</table>
+<h3>4.2 Requisitos no funcionales</h3>
+<table>
+  <tr><th>ID</th><th>Requisito</th></tr>
+  <tr><td>RNF-01</td><td>La aplicación debe estar escrita en Java (JDK 17 o superior).</td></tr>
+  <tr><td>RNF-02</td><td>Las entregas 1 y 2 deben funcionar en consola, sin interfaz gráfica.</td></tr>
+  <tr><td>RNF-03</td><td>La entrega final debe usarse completamente desde ventanas.</td></tr>
+  <tr><td>RNF-04</td><td>La lógica del negocio debe estar separada de la interfaz (en paquetes propios).</td></tr>
+  <tr><td>RNF-05</td><td>Los errores deben mostrarse al usuario de forma clara, no como fallos del programa.</td></tr>
+  <tr><td>RNF-06</td><td>El código debe estar organizado en paquetes y comentado.</td></tr>
+  <tr><td>RNF-07</td><td>La interfaz debe ser clara y usable, con una apariencia moderna.</td></tr>
+</table>
+
+<h2>5. Historias de usuario</h2>
+<h3>Entrega 1</h3>
+<h4>HU-01 — Vender una boleta</h4>
+<blockquote>Como taquillero, quiero vender una boleta para una función, para atender al cliente que llega a comprar.</blockquote>
+<h4>HU-02 — Aplicar descuento a estudiantes</h4>
+<blockquote>Como dueño del cine, quiero que se aplique automáticamente el descuento a estudiantes, para no tener que calcularlo a mano.</blockquote>
+<h4>HU-03 — Ver el resumen del día</h4>
+<blockquote>Como dueño del cine, quiero ver cuánto vendí al cerrar, para saber cómo me fue en la jornada.</blockquote>
+<h3>Entrega 2</h3>
+<h4>HU-04 — Diferentes tipos de boleta</h4>
+<blockquote>Como cliente, quiero elegir entre boleta General, Preferencial o VIP, para pagar según la experiencia que quiero.</blockquote>
+<h4>HU-05 — Ver la sala</h4>
+<blockquote>Como taquillero, quiero ver el plano de asientos de la sala, para saber cuáles están libres.</blockquote>
+<h4>HU-06 — Buscar una película</h4>
+<blockquote>Como taquillero, quiero buscar una película escribiendo parte del nombre, para encontrarla rápido sin leer toda la lista.</blockquote>
+<h3>Entrega Final</h3>
+<h4>HU-07 — Usar la app desde ventanas</h4>
+<blockquote>Como taquillero, quiero usar la aplicación con botones y formularios, para trabajar más rápido que escribiendo en consola.</blockquote>
+<h4>HU-08 — No perder la información</h4>
+<blockquote>Como dueño del cine, quiero que la información quede guardada al cerrar la app, para no empezar de cero cada día.</blockquote>
+
+<h2>6. Criterios de aceptación (historias implementadas)</h2>
+<h4>HU-01 — Vender una boleta</h4>
+<ul>
+  <li><span class="check">✔</span> Al elegir función, tipo y asiento, se genera una boleta con número único.</li>
+  <li><span class="check">✔</span> El asiento queda marcado como ocupado tras la venta.</li>
+  <li><span class="check">✔</span> Se muestra una factura con los datos de la compra.</li>
+</ul>
+<h4>HU-02 — Descuento a estudiantes</h4>
+<ul>
+  <li><span class="check">✔</span> Si el cliente es estudiante, el precio se reduce 15% automáticamente.</li>
+  <li><span class="check">✔</span> El descuento se refleja en la factura.</li>
+</ul>
+<h4>HU-04 — Tipos de boleta</h4>
+<ul>
+  <li><span class="check">✔</span> Cada tipo calcula su precio de forma distinta.</li>
+  <li><span class="check">✔</span> El cálculo se hace de forma polimórfica, sin preguntar por el tipo con <code>if</code>.</li>
+</ul>
+<h4>HU-05 — Ver la sala</h4>
+<ul>
+  <li><span class="check">✔</span> La sala se dibuja como una cuadrícula de 6 filas × 10 columnas.</li>
+  <li><span class="check">✔</span> Cada asiento muestra su estado (libre, ocupado, reservado) por color/símbolo.</li>
+  <li><span class="check">✔</span> El usuario puede consultar o cambiar una posición.</li>
+</ul>
+<h4>HU-06 — Buscar película</h4>
+<ul>
+  <li><span class="check">✔</span> Al escribir parte del título, se filtran las películas que lo contienen.</li>
+  <li><span class="check">✔</span> La búsqueda ignora mayúsculas y minúsculas.</li>
+</ul>
+<h4>HU-08 — Persistencia</h4>
+<ul>
+  <li><span class="check">✔</span> Al cerrar la app, los datos se guardan en archivos CSV.</li>
+  <li><span class="check">✔</span> Al abrir la app, los datos se cargan desde esos archivos.</li>
+</ul>
+
+<h2>7. Diagrama de clases UML</h2>
+<p>Generado con PlantUML a partir de la estructura real del código.</p>
+<div class="uml">
+  <img src="CINEX.png" alt="Diagrama de clases CINEX">
+</div>
+<ul>
+  <li>El paquete <code>modelo</code> contiene las clases de datos y la jerarquía de boletas.</li>
+  <li>El paquete <code>servicio</code> contiene <code>TaquillaService</code>, que gestiona toda la lógica.</li>
+  <li>Los paquetes <code>excepciones</code> y <code>persistencia</code> apoyan la entrega final.</li>
+</ul>
+
+<h2>8. Justificación de los conceptos de POO</h2>
+<h3>8.1 Encapsulamiento</h3>
+<p>Todas las clases del modelo tienen sus atributos <code>private</code> y exponen el acceso mediante getters y setters. <b>Por qué:</b> proteger el estado de los objetos. El precio de una <code>Boleta</code> no se asigna desde fuera; se calcula con <code>calcularPrecio()</code>.</p>
+<h3>8.2 Herencia</h3>
+<p><code>Boleta</code> es una clase <b>abstracta</b> de la que heredan <code>BoletaGeneral</code>, <code>BoletaPreferencial</code> y <code>BoletaVIP</code>. <b>Por qué:</b> comparten datos comunes pero cada una cobra distinto. La herencia evita repetir el código común.</p>
+<h3>8.3 Polimorfismo</h3>
+<p><code>TaquillaService</code> guarda las boletas en una lista de tipo <code>Boleta</code>, pero cada objeto es una subclase. Al recorrer la lista y llamar <code>b.calcularPrecio()</code>, <b>cada boleta responde según su tipo sin que el código pregunte cuál es</b>. <b>Por qué:</b> para cobrar basta recorrer la lista; agregar un nuevo tipo no obliga a tocar el código de cobro.</p>
+<ul>
+  <li><code>BoletaGeneral</code> → $14.000 (con 15% si es estudiante)</li>
+  <li><code>BoletaPreferencial</code> → $18.000 + $3.000 de combo (con 15% si es estudiante)</li>
+  <li><code>BoletaVIP</code> → $25.000, o $40.000 con cena (sin descuento, es premium)</li>
+</ul>
+<h3>8.4 Abstracción</h3>
+<p>La clase abstracta <code>Boleta</code> define el método abstracto <code>calcularPrecio()</code> que obliga a cada subclase a implementar su fórmula. <b>Por qué:</b> garantiza que toda boleta sepa calcular su precio, sin imponer cómo.</p>
+<h3>8.5 Composición y asociación</h3>
+<ul>
+  <li><code>Funcion</code> <b>tiene</b> una <code>Pelicula</code> (composición): no hay función sin película.</li>
+  <li><code>Boleta</code> <b>se asocia</b> con <code>Funcion</code> y <code>Cliente</code>: pertenece a una función y a un comprador.</li>
+</ul>
+<h3>8.6 Interfaces (Entrega Final)</h3>
+<p>La interfaz <code>Facturable</code> la implementan <code>Boleta</code> y <code>Reserva</code>. <b>Por qué:</b> ambas pueden facturarse aunque son cosas distintas; la interfaz las obliga a ofrecer <code>calcularTotal()</code> y <code>generarResumen()</code> sin compartir herencia.</p>
+<h3>8.7 Excepciones propias (Entrega Final)</h3>
+<p><code>AsientoOcupadoException</code> y <code>FuncionNoDisponibleException</code> se lanzan ante operaciones inválidas. <b>Por qué:</b> comunican el error de forma clara y la interfaz lo muestra al usuario, en vez de que el programa falle.</p>
+<h3>8.8 Colecciones y lambdas (Entrega Final)</h3>
+<ul>
+  <li><code>ArrayList</code> para películas, funciones, clientes y boletas.</li>
+  <li><code>HashMap&lt;String, Integer&gt;</code> para contar ventas por tipo de boleta.</li>
+  <li>Lambdas con <code>stream().filter()</code> para la búsqueda y <code>sorted()</code> para ordenar el resumen.</li>
+</ul>
+
+<h2>9. Estructura del código</h2>
+<pre><code>CineApp/
+├── entrega1/src/           → 7 clases, menú consola, sin arreglos
+├── entrega2/src/
+│   ├── app/                → Main (menú)
+│   ├── modelo/             → clases + jerarquía de boletas + Asiento
+│   └── servicio/           → Taquilla (catálogo polimórfico + matriz)
+└── entregafinal/src/
+    ├── app/                → Main (abre la ventana)
+    ├── modelo/             → + Facturable (interfaz) + Reserva
+    ├── servicio/           → TaquillaService (toda la lógica)
+    ├── excepciones/        → excepciones propias
+    ├── persistencia/       → Archivos (guardar/cargar CSV)
+    └── interfaz/           → ventana y paneles Swing (FlatLaf)</code></pre>
+
+<h2>10. Instrucciones para ejecutar</h2>
+<h3>Entrega 1</h3>
+<pre><code>cd entrega1/src
+javac -encoding UTF-8 *.java
+java Main</code></pre>
+<h3>Entrega 2</h3>
+<pre><code>cd entrega2/src
+javac -encoding UTF-8 app/Main.java modelo/*.java servicio/Taquilla.java
+java app.Main</code></pre>
+<h3>Entrega Final (con interfaz gráfica)</h3>
+<pre><code>cd entregafinal
+javac -encoding UTF-8 -cp "lib/flatlaf-3.4.1.jar" -d src src/modelo/*.java src/excepciones/*.java src/servicio/*.java src/persistencia/*.java src/interfaz/*.java src/app/Main.java
+java -cp "src;lib/flatlaf-3.4.1.jar" app.Main</code></pre>
+
+<h2>11. Página de contribuciones</h2>
+<table>
+  <tr><th>Integrante</th><th>Contribución</th><th>Nota acordada (0-5)</th></tr>
+  <tr><td>Juan Camilo [Apellido]</td><td>Modelado de clases, lógica de negocio, interfaz gráfica, persistencia, documentación y diagrama UML.</td><td>5.0</td></tr>
+</table>
+
+<hr>
+<p style="color:#888; font-size:12px; text-align:center;">Documento actualizado en cada entrega según lo indicado en la guía del proyecto.</p>
+
+</body>
+</html>

@@ -1,0 +1,199 @@
+@startuml CINEX
+!pragma layout smetana
+' ============================================================
+'  Diagrama de clases - CINEX (Sistema de Taquilla de Cine)
+'  Programacion Orientada a Objetos 2026-2
+' ============================================================
+
+skinparam backgroundColor #0A0A0A
+skinparam shadowing false
+skinparam defaultFontColor #FFFFFF
+skinparam ArrowColor #2ECC87
+skinparam classBorderColor #2ECC87
+skinparam classFontColor #FFFFFF
+skinparam classAttributeFontColor #A0A0A0
+skinparam classBackgroundColor #141414
+skinparam stereotypeCBackgroundColor #1F9D66
+skinparam packageBackgroundColor #0A0A0A
+skinparam packageBorderColor #2A2A2A
+skinparam packageFontColor #2ECC87
+
+title CINEX - Diagrama de Clases (Entrega Final)
+
+' ============================================================
+'  PAQUETE MODELO
+' ============================================================
+package modelo {
+
+    interface Facturable {
+        + calcularTotal() : double
+        + generarResumen() : String
+    }
+
+    abstract class Boleta {
+        # numero : int
+        # asiento : String
+        # funcion : Funcion
+        # cliente : Cliente
+        + {abstract} calcularPrecio() : double
+        + {abstract} getTipo() : String
+        + calcularTotal() : double
+        + generarResumen() : String
+    }
+
+    class BoletaGeneral {
+        - PRECIO_BASE : double
+        + calcularPrecio() : double
+        + getTipo() : String
+    }
+
+    class BoletaPreferencial {
+        - PRECIO_BASE : double
+        - RECARGO_COMBO : double
+        - incluyeCombo : boolean
+        + calcularPrecio() : double
+        + getTipo() : String
+    }
+
+    class BoletaVIP {
+        - PRECIO_BASE : double
+        - PRECIO_CENA : double
+        - incluyeCena : boolean
+        + calcularPrecio() : double
+        + getTipo() : String
+    }
+
+    class Reserva {
+        - id : int
+        - asiento : String
+        - montoReserva : double
+        - confirmada : boolean
+        + confirmar() : void
+        + calcularTotal() : double
+        + generarResumen() : String
+    }
+
+    class Pelicula {
+        - titulo : String
+        - genero : String
+        - duracionMin : int
+        - clasificacion : String
+        + getTitulo() : String
+    }
+
+    class Funcion {
+        - id : int
+        - numeroSala : int
+        - tipoSala : String
+        - horario : String
+        - fecha : String
+        - activa : boolean
+    }
+
+    class Cliente {
+        - nombre : String
+        - cedula : String
+        - esEstudiante : boolean
+        - puntos : int
+        - totalGastado : double
+        + acumularGasto(monto : double) : void
+        + puedeRedimirPuntos() : boolean
+        + redimirPuntos() : double
+    }
+
+    class Asiento {
+        - fila : int
+        - columna : int
+        - estado : Estado
+        - tipo : String
+        + ocupar() : boolean
+        + reservar() : boolean
+        + liberar() : void
+        + codigo() : String
+    }
+
+    enum Estado {
+        LIBRE
+        OCUPADO
+        RESERVADO
+    }
+}
+
+' ============================================================
+'  PAQUETE SERVICIO
+' ============================================================
+package servicio {
+
+    class TaquillaService {
+        - peliculas : ArrayList<Pelicula>
+        - funciones : ArrayList<Funcion>
+        - clientes : ArrayList<Cliente>
+        - boletas : ArrayList<Boleta>
+        - reservas : ArrayList<Reserva>
+        - ventasPorTipo : HashMap<String,Integer>
+        - sala : Asiento[][]
+        + venderBoleta(...) : Boleta
+        + crearReserva(...) : Reserva
+        + buscarPeliculas(texto : String) : ArrayList<Pelicula>
+        + contarAsientosLibres() : int
+    }
+}
+
+' ============================================================
+'  PAQUETE EXCEPCIONES
+' ============================================================
+package excepciones {
+
+    class AsientoOcupadoException {
+        - codigoAsiento : String
+    }
+
+    class FuncionNoDisponibleException {
+    }
+}
+
+' ============================================================
+'  PAQUETE PERSISTENCIA
+' ============================================================
+package persistencia {
+
+    class Archivos {
+        + {static} guardar(srv : TaquillaService) : void
+        + {static} cargar(srv : TaquillaService) : void
+    }
+}
+
+' ============================================================
+'  RELACIONES
+' ============================================================
+
+' Herencia / Realizacion
+Boleta             ..|> Facturable
+Reserva            ..|> Facturable
+BoletaGeneral      --|> Boleta
+BoletaPreferencial --|> Boleta
+BoletaVIP          --|> Boleta
+Asiento *-- Estado
+
+' Composicion / Asociacion
+Funcion "1" o-- "1" Pelicula   : proyecta >
+Boleta  "*" --> "1" Funcion    : pertenece >
+Boleta  "*" --> "1" Cliente    : comprada por >
+Reserva "*" --> "1" Funcion
+Reserva "*" --> "1" Cliente
+
+' Servicio gestiona el modelo
+TaquillaService "1" o-- "*" Pelicula
+TaquillaService "1" o-- "*" Funcion
+TaquillaService "1" o-- "*" Boleta
+TaquillaService "1" o-- "*" Reserva
+TaquillaService "1" *-- "60" Asiento : sala Asiento[6][10] >
+
+' Servicio lanza excepciones
+TaquillaService ..> AsientoOcupadoException : lanza >
+TaquillaService ..> FuncionNoDisponibleException : lanza >
+
+' Persistencia usa el servicio
+Archivos ..> TaquillaService : guarda/carga >
+
+@enduml

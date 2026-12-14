@@ -2,45 +2,42 @@ package interfaz;
 
 import modelo.Asiento;
 import servicio.TaquillaService;
-import excepciones.AsientoOcupadoException;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 
 /**
- * PanelSala — cuadricula de asientos como botones de colores.
- * Verde = libre, Rojo = ocupado, Amarillo = reservado.
- * El usuario puede liberar un asiento haciendo clic en uno ocupado.
+ * PanelSala — cuadricula de asientos como botones de colores (estilo oscuro).
+ * El usuario puede liberar un asiento ocupado haciendo clic.
  * Solo llama a TaquillaService; sin logica de negocio aqui.
  */
 public class PanelSala extends JPanel {
 
-    private static final Color COLOR_LIBRE_GEN  = new Color(100, 200, 100);
-    private static final Color COLOR_LIBRE_PREF = new Color(100, 160, 240);
-    private static final Color COLOR_LIBRE_VIP  = new Color(230, 180, 50);
-    private static final Color COLOR_OCUPADO    = new Color(220, 60,  60);
-    private static final Color COLOR_RESERVADO  = new Color(200, 140, 50);
-
     private TaquillaService srv;
     private JButton[][]     botones;
+    private JLabel          libresLabel;
 
     public PanelSala(TaquillaService srv) {
         this.srv = srv;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setBackground(Tema.FONDO);
+        setLayout(new BorderLayout(12, 12));
+        setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
         construirUI();
     }
 
     private void construirUI() {
-        // Titulo
-        JLabel pantalla = new JLabel("▬▬▬▬▬▬▬▬▬  PANTALLA  ▬▬▬▬▬▬▬▬▬", SwingConstants.CENTER);
-        pantalla.setFont(new Font("Monospaced", Font.BOLD, 14));
-        pantalla.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        // ── Pantalla ──────────────────────────────────────────────────────────
+        JLabel pantalla = new JLabel("P A N T A L L A", SwingConstants.CENTER);
+        pantalla.setFont(new Font("SansSerif", Font.BOLD, 14));
+        pantalla.setForeground(Tema.FONDO);
+        pantalla.setOpaque(true);
+        pantalla.setBackground(Tema.VERDE);
+        pantalla.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
 
-        // Cuadricula
-        JPanel grid = new JPanel(new GridLayout(6, 10, 4, 4));
-        grid.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        // ── Cuadricula ────────────────────────────────────────────────────────
+        JPanel grid = new JPanel(new GridLayout(6, 10, 6, 6));
+        grid.setBackground(Tema.FONDO);
+        grid.setBorder(BorderFactory.createEmptyBorder(16, 8, 8, 8));
         botones = new JButton[6][10];
 
         for (int f = 0; f < 6; f++) {
@@ -48,39 +45,54 @@ public class PanelSala extends JPanel {
                 final int ff = f, cc = c;
                 Asiento a = srv.getAsiento(f, c);
                 JButton btn = new JButton(a.codigo());
-                btn.setFont(new Font("Monospaced", Font.PLAIN, 10));
+                btn.setFont(new Font("SansSerif", Font.BOLD, 11));
                 btn.setFocusPainted(false);
-                btn.setToolTipText(a.getTipo() + " | " + a.getEstado());
-                actualizarColorBoton(btn, a);
-
-                btn.addActionListener(e -> manejarClicAsiento(ff, cc, btn));
+                btn.setBorderPainted(false);
+                btn.setToolTipText(a.getTipo() + " - " + a.getEstado());
+                aplicarColor(btn, a);
+                btn.addActionListener(e -> manejarClic(ff, cc, btn));
+                // Efecto hover: el asiento se aclara suavemente al pasar el mouse
+                final Color[] base = { btn.getBackground() };
+                btn.addMouseListener(new java.awt.event.MouseAdapter() {
+                    @Override public void mouseEntered(java.awt.event.MouseEvent e) {
+                        base[0] = btn.getBackground();
+                        btn.setBackground(Anim.mezclar(base[0], Color.WHITE, 0.25));
+                    }
+                    @Override public void mouseExited(java.awt.event.MouseEvent e) {
+                        btn.setBackground(base[0]);
+                    }
+                });
                 botones[f][c] = btn;
                 grid.add(btn);
             }
         }
 
-        // Leyenda
-        JPanel leyenda = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 4));
-        leyenda.add(botonLeyenda("General libre",  COLOR_LIBRE_GEN));
-        leyenda.add(botonLeyenda("Preferencial",   COLOR_LIBRE_PREF));
-        leyenda.add(botonLeyenda("VIP",             COLOR_LIBRE_VIP));
-        leyenda.add(botonLeyenda("Ocupado",         COLOR_OCUPADO));
-        leyenda.add(botonLeyenda("Reservado",       COLOR_RESERVADO));
+        // ── Leyenda ───────────────────────────────────────────────────────────
+        JPanel leyenda = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 6));
+        leyenda.setBackground(Tema.FONDO);
+        leyenda.add(chip("General",      Tema.ASIENTO_GENERAL));
+        leyenda.add(chip("Preferencial", Tema.ASIENTO_PREFERENCIAL));
+        leyenda.add(chip("VIP",          Tema.ASIENTO_VIP));
+        leyenda.add(chip("Ocupado",      Tema.ASIENTO_OCUPADO));
+        leyenda.add(chip("Reservado",    Tema.ASIENTO_RESERVADO));
 
-        JLabel libresLabel = new JLabel(
-                "Asientos libres: " + srv.contarAsientosLibres(), SwingConstants.CENTER);
-        libresLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
+        libresLabel = new JLabel("Asientos libres: " + srv.contarAsientosLibres(),
+                SwingConstants.CENTER);
+        libresLabel.setFont(Tema.FUENTE_BOLD);
+        libresLabel.setForeground(Tema.VERDE);
+        libresLabel.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
 
         JPanel sur = new JPanel(new BorderLayout());
-        sur.add(leyenda,    BorderLayout.CENTER);
-        sur.add(libresLabel,BorderLayout.SOUTH);
+        sur.setBackground(Tema.FONDO);
+        sur.add(leyenda,     BorderLayout.CENTER);
+        sur.add(libresLabel, BorderLayout.SOUTH);
 
-        add(pantalla,       BorderLayout.NORTH);
-        add(new JScrollPane(grid), BorderLayout.CENTER);
-        add(sur,            BorderLayout.SOUTH);
+        add(pantalla, BorderLayout.NORTH);
+        add(grid,     BorderLayout.CENTER);
+        add(sur,      BorderLayout.SOUTH);
     }
 
-    private void manejarClicAsiento(int fila, int col, JButton btn) {
+    private void manejarClic(int fila, int col, JButton btn) {
         Asiento a = srv.getAsiento(fila, col);
         if (a.estaLibre()) {
             JOptionPane.showMessageDialog(this,
@@ -93,34 +105,50 @@ public class PanelSala extends JPanel {
                     ".\n¿Desea liberarlo?",
                     "Gestionar asiento", JOptionPane.YES_NO_OPTION);
             if (res == JOptionPane.YES_OPTION) {
+                Color desde = btn.getBackground();
                 srv.liberarAsiento(fila, col);
-                actualizarColorBoton(btn, a);
-                btn.setToolTipText(a.getTipo() + " | " + a.getEstado());
+                Color hasta = colorDe(a);
+                // Transicion suave de color del asiento liberado
+                Anim.tween(450, p -> btn.setBackground(Anim.mezclar(desde, hasta, p)), null);
+                btn.setForeground(Tema.TEXTO_GRIS);
+                btn.setToolTipText(a.getTipo() + " - " + a.getEstado());
+                animarContadorLibres();
             }
         }
     }
 
-    private void actualizarColorBoton(JButton btn, Asiento a) {
+    private void aplicarColor(JButton btn, Asiento a) {
+        btn.setBackground(colorDe(a));
+        btn.setForeground(a.estaLibre() ? Tema.TEXTO_GRIS : Tema.TEXTO);
+    }
+
+    /** Color que corresponde al estado/tipo de un asiento. */
+    private Color colorDe(Asiento a) {
         switch (a.getEstado()) {
-            case OCUPADO   -> { btn.setBackground(COLOR_OCUPADO);   btn.setForeground(Color.WHITE); }
-            case RESERVADO -> { btn.setBackground(COLOR_RESERVADO); btn.setForeground(Color.WHITE); }
-            default -> {
+            case OCUPADO:   return Tema.ASIENTO_OCUPADO;
+            case RESERVADO: return Tema.ASIENTO_RESERVADO;
+            default:
                 switch (a.getTipo()) {
-                    case "VIP"          -> btn.setBackground(COLOR_LIBRE_VIP);
-                    case "PREFERENCIAL" -> btn.setBackground(COLOR_LIBRE_PREF);
-                    default             -> btn.setBackground(COLOR_LIBRE_GEN);
+                    case "VIP":          return Tema.ASIENTO_VIP;
+                    case "PREFERENCIAL": return Tema.ASIENTO_PREFERENCIAL;
+                    default:             return Tema.ASIENTO_GENERAL;
                 }
-                btn.setForeground(Color.BLACK);
-            }
         }
     }
 
-    private JLabel botonLeyenda(String texto, Color color) {
+    /** Anima el contador de asientos libres (count-up corto). */
+    private void animarContadorLibres() {
+        int libres = srv.contarAsientosLibres();
+        Anim.countUp(libres, 400, v -> libresLabel.setText("Asientos libres: " + v));
+    }
+
+    private JLabel chip(String texto, Color color) {
         JLabel l = new JLabel("  " + texto + "  ");
         l.setOpaque(true);
         l.setBackground(color);
-        l.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        l.setForeground(Tema.TEXTO);
         l.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        l.setBorder(BorderFactory.createEmptyBorder(4, 8, 4, 8));
         return l;
     }
 }

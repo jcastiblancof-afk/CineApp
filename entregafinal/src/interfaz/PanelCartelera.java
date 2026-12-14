@@ -7,88 +7,127 @@ import servicio.TaquillaService;
 import javax.swing.*;
 import javax.swing.table.*;
 import java.awt.*;
-import java.util.ArrayList;
 
 /**
- * PanelCartelera — muestra peliculas con buscador en vivo y funciones del dia.
- * Solo llama a TaquillaService; no contiene logica de negocio.
+ * PanelCartelera — peliculas con buscador en vivo + funciones del dia.
+ * Estilo oscuro. Solo llama a TaquillaService.
  */
 public class PanelCartelera extends JPanel {
 
-    private TaquillaService srv;
-    private JTable          tablaPeliculas;
+    private TaquillaService   srv;
     private DefaultTableModel modeloPeliculas;
-    private JTextField      campoBusqueda;
+    private JTextField        campoBusqueda;
 
     public PanelCartelera(TaquillaService srv) {
         this.srv = srv;
-        setLayout(new BorderLayout(8, 8));
-        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setBackground(Tema.FONDO);
+        setLayout(new BorderLayout(12, 12));
+        setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
         construirUI();
     }
 
     private void construirUI() {
-        // ── Buscador ─────────────────────────────────────────────────────────
-        JPanel panelBusqueda = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
-        panelBusqueda.add(new JLabel("Buscar pelicula:"));
-        campoBusqueda = new JTextField(20);
-        panelBusqueda.add(campoBusqueda);
+        // ── Titulo hero estilo landing ────────────────────────────────────────
+        JPanel hero = new JPanel();
+        hero.setLayout(new BoxLayout(hero, BoxLayout.Y_AXIS));
+        hero.setBackground(Tema.FONDO);
 
-        // Buscador en vivo con lambda (uso de DocumentListener)
+        JLabel badge = new JLabel("\u25CF  Cartelera de hoy");
+        badge.setFont(new Font("SansSerif", Font.BOLD, 12));
+        badge.setForeground(Tema.VERDE);
+        badge.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel titulo = new JLabel("Peliculas en cartelera");
+        titulo.setFont(Tema.FUENTE_TITULO);
+        titulo.setForeground(Tema.TEXTO);
+        titulo.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        hero.add(badge);
+        hero.add(Box.createVerticalStrut(4));
+        hero.add(titulo);
+        hero.add(Box.createVerticalStrut(10));
+
+        // ── Buscador ──────────────────────────────────────────────────────────
+        JPanel panelBusqueda = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        panelBusqueda.setBackground(Tema.FONDO);
+        JLabel lblBuscar = new JLabel("Buscar:");
+        lblBuscar.setForeground(Tema.TEXTO_GRIS);
+        panelBusqueda.add(lblBuscar);
+        campoBusqueda = new JTextField(24);
+        campoBusqueda.putClientProperty("JTextField.placeholderText", "Escribe parte del titulo...");
+        panelBusqueda.add(campoBusqueda);
+        hero.add(panelBusqueda);
+        hero.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         campoBusqueda.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             public void insertUpdate (javax.swing.event.DocumentEvent e){ filtrar(); }
             public void removeUpdate (javax.swing.event.DocumentEvent e){ filtrar(); }
             public void changedUpdate(javax.swing.event.DocumentEvent e){ filtrar(); }
         });
 
-        // ── Tabla de peliculas ────────────────────────────────────────────────
+        // ── Tabla de peliculas ─────────────────────────────────────────────────
         String[] colPeli = {"Titulo", "Genero", "Duracion", "Clasificacion"};
         modeloPeliculas  = new DefaultTableModel(colPeli, 0) {
             public boolean isCellEditable(int r, int c){ return false; }
         };
-        tablaPeliculas = new JTable(modeloPeliculas);
-        tablaPeliculas.setRowHeight(24);
-        tablaPeliculas.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
+        JTable tablaPeliculas = new JTable(modeloPeliculas);
+        estilizarTabla(tablaPeliculas);
         cargarPeliculas(srv.getPeliculas());
 
-        // ── Tabla de funciones ────────────────────────────────────────────────
+        // ── Tabla de funciones ─────────────────────────────────────────────────
         String[] colFunc = {"ID", "Pelicula", "Sala", "Tipo", "Fecha", "Horario"};
         DefaultTableModel modeloFunc = new DefaultTableModel(colFunc, 0){
             public boolean isCellEditable(int r, int c){ return false; }
         };
         for (Funcion f : srv.getFunciones()) {
             modeloFunc.addRow(new Object[]{
-                f.getId(), f.getPelicula().getTitulo(),
+                "F" + f.getId(), f.getPelicula().getTitulo(),
                 f.getNumeroSala(), f.getTipoSala(), f.getFecha(), f.getHorario()
             });
         }
         JTable tablaFunc = new JTable(modeloFunc);
-        tablaFunc.setRowHeight(24);
-        tablaFunc.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
+        estilizarTabla(tablaFunc);
 
-        // ── Layout ───────────────────────────────────────────────────────────
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
-                new JScrollPane(tablaPeliculas),
-                new JScrollPane(tablaFunc));
+        JScrollPane spPeli = new JScrollPane(tablaPeliculas);
+        spPeli.getViewport().setBackground(Tema.FONDO_PANEL);
+        spPeli.setBorder(BorderFactory.createLineBorder(Tema.BORDE));
+
+        JLabel tituloFunc = new JLabel("  Funciones programadas");
+        tituloFunc.setFont(Tema.FUENTE_SUBTIT);
+        tituloFunc.setForeground(Tema.TEXTO);
+
+        JPanel panelFunc = new JPanel(new BorderLayout(0, 6));
+        panelFunc.setBackground(Tema.FONDO);
+        panelFunc.add(tituloFunc, BorderLayout.NORTH);
+        JScrollPane spFunc = new JScrollPane(tablaFunc);
+        spFunc.getViewport().setBackground(Tema.FONDO_PANEL);
+        spFunc.setBorder(BorderFactory.createLineBorder(Tema.BORDE));
+        panelFunc.add(spFunc, BorderLayout.CENTER);
+
+        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, spPeli, panelFunc);
+        split.setBackground(Tema.FONDO);
+        split.setBorder(null);
         split.setResizeWeight(0.5);
-        split.setDividerLocation(220);
+        split.setDividerLocation(230);
 
-        JPanel top = new JPanel(new BorderLayout());
-        top.add(new JLabel("  Peliculas en cartelera", SwingConstants.LEFT), BorderLayout.NORTH);
-        top.add(panelBusqueda, BorderLayout.CENTER);
-
-        add(top,   BorderLayout.NORTH);
+        add(hero,  BorderLayout.NORTH);
         add(split, BorderLayout.CENTER);
+    }
 
-        JLabel labelFunc = new JLabel("  Funciones del dia");
-        labelFunc.setFont(new Font("SansSerif", Font.BOLD, 12));
-        // se muestra dentro del split inferior
+    private void estilizarTabla(JTable t) {
+        t.setRowHeight(26);
+        t.setBackground(Tema.FONDO_PANEL);
+        t.setForeground(Tema.TEXTO);
+        t.setGridColor(Tema.BORDE);
+        t.setSelectionBackground(Tema.VERDE_SUAVE);
+        t.setSelectionForeground(Tema.VERDE);
+        t.getTableHeader().setFont(Tema.FUENTE_BOLD);
+        t.getTableHeader().setBackground(Tema.FONDO_CARD);
+        t.getTableHeader().setForeground(Tema.VERDE);
     }
 
     private void filtrar() {
-        String texto = campoBusqueda.getText().trim();
-        ArrayList<Pelicula> res = srv.buscarPeliculas(texto);
-        cargarPeliculas(res);
+        cargarPeliculas(srv.buscarPeliculas(campoBusqueda.getText().trim()));
     }
 
     private void cargarPeliculas(java.util.List<Pelicula> lista) {

@@ -4,6 +4,12 @@
 # Datos generados en runtime
 entregafinal/datos/*.csv
 
+# Herramientas pesadas (no son parte del proyecto)
+docs/plantuml.jar
+
+# Capturas sueltas temporales
+docs_captura_app.png
+
 # IDE
 .vscode/
 *.iml
